@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBOT AI TOOL</title>
+<style>
+body{
+    margin:0;
+    background:#020617;
+    font-family:Arial;
+    color:white;
+}
+
+.header{
+    text-align:center;
+    padding:18px;
+    background:#111827;
+    font-size:24px;
+    font-weight:bold;
+    border-bottom:2px solid #1e293b;
+}
+
+.wrap{
+    padding:15px;
+}
+
+.btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:#2563eb;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.status{
+    text-align:center;
+    margin-bottom:15px;
+    color:#94a3b8;
+}
+
+.card{
+    background:#111827;
+    border-radius:16px;
+    padding:15px;
+    margin-bottom:12px;
+    box-shadow:0 0 10px rgba(0,0,0,0.4);
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.result{
+    font-size:24px;
+    font-weight:bold;
+}
+
+.tai{
+    color:#22c55e;
+}
+
+.xiu{
+    color:#ef4444;
+}
+
+#robotBox{
+    text-align:center;
+    font-size:18px;
+    border:2px solid #2563eb;
+    animation: glow 1s infinite alternate;
+}
+
+@keyframes glow{
+
+    from{
+        box-shadow:0 0 5px #2563eb;
+    }
+
+    to{
+        box-shadow:0 0 20px #2563eb;
+    }
+
+}
+
+.percent{
+    margin-top:8px;
+    color:#cbd5e1;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+🤖 ROBOT AI TOOL 🤖
+</div>
+
+<div class="wrap">
+
+<a href="https://web.sunwin.qa/?affId=Sunwin" target="_blank" style="text-decoration:none;">
+<button class="btn">
+🎮 VÀO GAME SUNWIN
+</button>
+</a>
+
+<button class="btn" onclick="loadData()">
+LOAD LIVE DATA
+</button>
+
+<div class="status" id="status">
+Đang chờ dữ liệu...
+</div>
+
+<div class="card" id="robotBox">
+🤖 Robot AI đang phân tích...
+</div>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+
+const API = "https://api.wsktnus8.net/v2/history/getLastResult?gameId=ktrng_3979&size=100&tableId=39791215743193&curPage=1";
+
+const GAME_LINK = "https://web.sunwin.qa/?affId=Sunwin";
+
+async function loadData(){
+
+    const status = document.getElementById("status");
+    const list = document.getElementById("list");
+    const robot = document.getElementById("robotBox");
+
+    status.innerHTML = "⏳ Đang tải dữ liệu realtime...";
+
+    try{
+
+        const res = await fetch(API);
+        const data = await res.json();
+
+        console.log(data);
+
+        const rows = data.data || data.result || data.items || [];
+
+        list.innerHTML = "";
+
+        if(rows.length === 0){
+
+            status.innerHTML = "❌ Không có dữ liệu";
+            return;
+
+        }
+
+        let tai = 0;
+        let xiu = 0;
+
+        rows.forEach((item,index)=>{
+
+            const phien = item.issueId || item.sessionId || item.id || (index+1);
+
+            const total = Number(item.total || item.result || item.score || 0);
+
+            const type = total >= 11 ? "TÀI" : "XỈU";
+
+            const cls = total >= 11 ? "tai" : "xiu";
+
+            if(total >= 11){
+                tai++;
+            }else{
+                xiu++;
+            }
+
+            const html = `
+            <div class="card">
+
+                <div class="top">
+                    <div>Phiên: ${phien}</div>
+                    <div>Tổng: ${total}</div>
+                </div>
+
+                <div class="result ${cls}">
+                    ${type}
+                </div>
+
+            </div>
+            `;
+
+            list.innerHTML += html;
+
+        });
+
+        const totalGame = tai + xiu;
+
+        const ptTai = ((tai/totalGame)*100).toFixed(1);
+        const ptXiu = ((xiu/totalGame)*100).toFixed(1);
+
+        let predict = "TÀI";
+        let percent = ptTai;
+
+        if(xiu > tai){
+            predict = "XỈU";
+            percent = ptXiu;
+        }
+
+        if(tai > xiu){
+
+            robot.innerHTML = `
+            🤖 Robot AI: Cầu đang nghiêng TÀI 🔥
+            <div class="percent">
+            TÀI: ${ptTai}% | XỈU: ${ptXiu}%
+            </div>
+            <div class="percent">
+            🤖 AI Dự đoán: Phiên tiếp theo nghiêng ${predict} ${percent}%
+            </div>
+            `;
+
+        }else if(xiu > tai){
+
+            robot.innerHTML = `
+            🤖 Robot AI: Cầu đang nghiêng XỈU ❄️
+            <div class="percent">
+            TÀI: ${ptTai}% | XỈU: ${ptXiu}%
+            </div>
+            <div class="percent">
+            🤖 AI Dự đoán: Phiên tiếp theo nghiêng ${predict} ${percent}%
+            </div>
+            `;
+
+        }else{
+
+            robot.innerHTML = `
+            🤖 Robot AI: Cầu cân bằng ⚡
+            <div class="percent">
+            TÀI: ${ptTai}% | XỈU: ${ptXiu}%
+            </div>
+            <div class="percent">
+            🤖 AI Dự đoán: Phiên tiếp theo nghiêng ${predict} ${percent}%
+            </div>
+            `;
+
+        }
+
+        status.innerHTML = `✅ Đã tải ${rows.length} phiên realtime`;
+
+    }catch(err){
+
+        console.log(err);
+
+        status.innerHTML = "❌ API lỗi hoặc bị chặn CORS";
+
+        robot.innerHTML = "🤖 Robot AI mất kết nối API";
+
+    }
+
+}
+
+loadData();
+
+setInterval(loadData,10000);
+
+</script>
+
+</body>
+</html>
